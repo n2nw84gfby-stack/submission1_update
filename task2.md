@@ -37,6 +37,9 @@ Test the app in your local development environment, then deploy the app to Verce
 **Steps with major screenshots:**
 
 > [your steps and screenshots go here]
+![alt text](image-16.png)
+![alt text](image-17.png)
+![alt text](image-18.png)
 
 
 ## Section 8: Database Integration with Supabase  
@@ -50,9 +53,15 @@ Test the app in your local development environment, then deploy the app to Verce
 **Steps with major screenshots:**
 
 > [your steps and screenshots go here]
-
+![alt text](image-19.png)
+![alt text](image-20.png)
+![alt text](image-21.png)
+![alt text](image-22.png)
+![alt text](image-23.png)
+![alt text](image-24.png)
 
 ## Section 9: Additional Features [OPTIONAL]
 Implement at least one additional features that you think is useful that can better differentiate your app from others. Describe the feature that you have implemented and provide a screenshot of your app with the new feature.
 
-> [Description of your additional features with screenshot goes here]
+> [Can display well-formatted text and can be copied with one click]
+![alt text](image-25.png)
