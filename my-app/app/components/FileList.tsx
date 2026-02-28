@@ -20,7 +20,7 @@ export default function FileList() {
   const fetchFiles = async () => {
     setLoading(true);
     try {
-      const { data, error } = await supabase.storage.from('documents').list('', {
+      const { data, error } = await supabase.storage.from('Task 2').list('', {
         sortBy: { column: 'created_at', order: 'desc' },
       });
 
@@ -42,13 +42,21 @@ export default function FileList() {
   // 删除文件
   const handleDelete = async (filePath: string) => {
     if (confirm('Are you sure you want to delete this file?')) {
+      setError(''); // 清除之前的错误
       try {
-        const { error } = await supabase.storage.from('documents').remove([filePath]);
-        if (error) throw new Error(error.message);
-        // 刷新列表
-        fetchFiles();
+        const { error } = await supabase.storage.from('Task 2').remove([filePath]);
+        if (error) {
+          console.error('Delete error:', error);
+          throw new Error(error.message);
+        }
+        // 删除成功，刷新列表
+        alert('File deleted successfully!');
+        await fetchFiles();
       } catch (err) {
-        setError(`Delete failed: ${(err as Error).message}`);
+        const errorMsg = `Delete failed: ${(err as Error).message}`;
+        console.error(errorMsg, err);
+        setError(errorMsg);
+        alert(errorMsg);
       }
     }
   };
@@ -66,48 +74,52 @@ export default function FileList() {
   };
 
   return (
-    <div className="border rounded-lg p-4">
-      <h3 className="text-lg font-semibold mb-4">Stored Documents</h3>
+    <div className="w-full">
+      <h3 className="text-xl font-semibold mb-4 text-yellow-400">Stored Documents</h3>
       {loading ? (
-        <p className="text-gray-500">Loading files...</p>
+        <p className="text-yellow-300">Loading files...</p>
       ) : error ? (
-        <p className="text-red-500">{error}</p>
+        <p className="text-red-400">{error}</p>
       ) : files.length === 0 ? (
-        <p className="text-gray-500">No documents uploaded yet</p>
+        <p className="text-yellow-300">No documents uploaded yet</p>
       ) : (
-        <table className="w-full">
-          <thead>
-            <tr className="border-b">
-              <th className="text-left py-2">File Name</th>
-              <th className="text-left py-2">Size</th>
-              <th className="text-left py-2">Actions</th>
-            </tr>
-          </thead>
-          <tbody>
-            {files.map((file) => (
-              <tr key={file.path} className="border-b">
-                <td className="py-2">{file.name}</td>
-                <td className="py-2">{formatFileSize(file.size)}</td>
-                <td className="py-2 flex gap-2">
-                  <a
-                    href={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/documents/${file.path}`}
-                    target="_blank"
-                    rel="noopener noreferrer"
-                    className="text-blue-600 hover:underline"
-                  >
-                    View
-                  </a>
-                  <button
-                    onClick={() => handleDelete(file.path)}
-                    className="text-red-600 hover:text-red-800"
-                  >
-                    Delete
-                  </button>
-                </td>
+        <div className="overflow-x-auto">
+          <table className="w-full min-w-full table-auto">
+            <thead>
+              <tr className="border-b border-yellow-600">
+                <th className="text-left py-3 px-2 text-yellow-400 font-semibold">File Name</th>
+                <th className="text-left py-3 px-2 text-yellow-400 font-semibold hidden sm:table-cell">Size</th>
+                <th className="text-left py-3 px-2 text-yellow-400 font-semibold">Actions</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody>
+              {files.map((file) => (
+                <tr key={file.path} className="border-b border-yellow-800 hover:bg-gray-800 transition-colors">
+                  <td className="py-3 px-2 text-yellow-300 break-all">{file.name}</td>
+                  <td className="py-3 px-2 text-yellow-300 hidden sm:table-cell">{formatFileSize(file.size)}</td>
+                  <td className="py-3 px-2">
+                    <div className="flex flex-col sm:flex-row gap-2">
+                      <a
+                        href={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/Task 2/${file.path}`}
+                        target="_blank"
+                        rel="noopener noreferrer"
+                        className="text-yellow-400 hover:text-yellow-300 underline text-sm"
+                      >
+                        View
+                      </a>
+                      <button
+                        onClick={() => handleDelete(file.path)}
+                        className="text-red-400 hover:text-red-300 text-sm font-medium"
+                      >
+                        Delete
+                      </button>
+                    </div>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       )}
     </div>
   );

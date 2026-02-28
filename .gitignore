@@ -10,6 +10,7 @@ node_modules/     # External packages installed by npm (can be re-downloaded)
 .env
 .env*.local
 !.env.example
+.env.local
 
 # Testing
 coverage/

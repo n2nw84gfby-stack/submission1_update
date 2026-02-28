@@ -6,6 +6,7 @@ import FileList from '@/app/components/FileList';
 
 export default function Home() {
   const [status, setStatus] = useState("Frontend running");
+  const [refreshKey, setRefreshKey] = useState(0);
 
   async function checkBackend() {
     setStatus("Checking backend...");
@@ -14,38 +15,52 @@ export default function Home() {
     setStatus(`Backend says: ${data.message}`);
   }
 
-  // 新增：文件上传成功后的回调（仅提示，不影响原有功能）
+  // 文件上传成功后的回调，只刷新文件列表，不刷新整个页面
   const handleUploadSuccess = (data: any) => {
-    alert(`Uploaded successfully! File: ${data.fileName}`);
-    // 刷新页面以更新文件列表（可选，不影响健康检查）
-    window.location.reload();
+    setStatus(`Uploaded successfully: ${data.fileName}`);
+    // 触发 FileList 刷新，无需重新加载整个页面
+    setRefreshKey(prev => prev + 1);
   };
 
   return (
-    <div style={{ fontFamily: "system-ui", padding: 24, maxWidth: 800 }}>
-      {}
-      <h1 style={{ fontSize: '2rem', fontWeight: 'bold', marginBottom: '1rem', color: '#1d324b' }}>AI Summary App</h1>
-      <button 
-        onClick={checkBackend}
-        className="bg-blue-600 hover:bg-blue-700 text-white font-semibold py-2 px-4 rounded"
-      >
-        Check backend
-      </button>
-      <p style={{ marginTop: 12 }}>{status}</p>
+    <div className="min-h-screen bg-black text-yellow-400">
+      <div className="container mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 lg:py-12 max-w-7xl">
+        {/* 标题区域 */}
+        <div className="mb-8">
+          <h1 className="text-3xl sm:text-4xl lg:text-5xl font-bold mb-4 text-yellow-400">
+            AI Summary App
+          </h1>
+          <button 
+            onClick={checkBackend}
+            className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold py-2 px-4 sm:px-6 rounded-lg transition-colors duration-200"
+          >
+            Check backend
+          </button>
+          <p className="mt-3 text-yellow-300 text-sm sm:text-base">{status}</p>
+        </div>
 
-      {/* 新增：Section 6 功能，用分隔线区分，不影响原有 UI */}
-      <hr style={{ margin: '2rem 0', border: '1px solid #eee' }} />
-      
-      {/* 新增：文件上传组件 */}
-      <div style={{ marginBottom: '2rem' }}>
-        <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: '#1d324b' }}>Document Upload</h2>
-        <FileUploader onUploadSuccess={handleUploadSuccess} />
-      </div>
+        {/* 分隔线 */}
+        <hr className="border-yellow-600 my-8" />
+        
+        {/* 文件上传区域 */}
+        <div className="mb-8 lg:mb-12">
+          <h2 className="text-2xl sm:text-3xl font-bold mb-4 text-yellow-400">
+            Document Upload
+          </h2>
+          <div className="bg-gray-900 p-4 sm:p-6 rounded-lg border border-yellow-600">
+            <FileUploader onUploadSuccess={handleUploadSuccess} />
+          </div>
+        </div>
 
-      {/* 新增：文件列表组件 */}
-      <div>
-        <h2 style={{ fontSize: '1.5rem', marginBottom: '1rem', color: '#1d324b' }}>Stored Documents</h2>
-        <FileList />
+        {/* 文件列表区域 */}
+        <div>
+          <h2 className="text-2xl sm:text-3xl font-bold mb-4 text-yellow-400">
+            Stored Documents
+          </h2>
+          <div className="bg-gray-900 p-4 sm:p-6 rounded-lg border border-yellow-600">
+            <FileList key={refreshKey} />
+          </div>
+        </div>
       </div>
     </div>
   );

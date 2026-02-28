@@ -52,23 +52,26 @@ export default function FileUploader({ onUploadSuccess }: FileUploaderProps) {
   };
 
   return (
-    <form onSubmit={handleSubmit} className="mb-8">
-      <div className="flex items-center gap-4">
+    <form onSubmit={handleSubmit} className="w-full">
+      <div className="flex flex-col sm:flex-row items-stretch sm:items-center gap-3 sm:gap-4">
         <input
           type="file"
           accept=".pdf,.txt"
           onChange={handleFileChange}
-          className="px-4 py-2 border rounded"
+          className="flex-1 px-4 py-2 bg-gray-800 border border-yellow-600 rounded-lg text-yellow-300 file:mr-4 file:py-2 file:px-4 file:rounded file:border-0 file:bg-yellow-500 file:text-black file:font-semibold hover:file:bg-yellow-600 file:cursor-pointer transition-colors"
         />
         <button
           type="submit"
           disabled={loading || !file}
-          className="bg-blue-600 text-white px-6 py-2 rounded hover:bg-blue-700 disabled:bg-gray-400"
+          className="bg-yellow-500 hover:bg-yellow-600 text-black font-semibold px-6 py-2 rounded-lg disabled:bg-gray-600 disabled:text-gray-400 disabled:cursor-not-allowed transition-colors duration-150 whitespace-nowrap"
         >
           {loading ? 'Uploading...' : 'Upload Document'}
         </button>
       </div>
-      {error && <p className="text-red-500 mt-2 text-sm">{error}</p>}
+      {file && !loading && (
+        <p className="text-yellow-300 mt-3 text-sm">✓ {file.name} selected - Ready to upload</p>
+      )}
+      {error && <p className="text-red-400 mt-3 text-sm">{error}</p>}
     </form>
   );
 }

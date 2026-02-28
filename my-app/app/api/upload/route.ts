@@ -16,7 +16,7 @@ export async function POST(request: Request) {
 
     // 上传到 Supabase Storage
     const { data: uploadData, error: uploadError } = await supabase.storage
-      .from('documents')
+      .from('Task 2')
       .upload(uniqueFileName, file, {
         cacheControl: '3600',
         upsert: false,
@@ -26,7 +26,7 @@ export async function POST(request: Request) {
 
     // 获取文件公网地址
     const { data: publicUrlData } = supabase.storage
-      .from('documents')
+      .from('Task 2')
       .getPublicUrl(uploadData.path);
 
     return NextResponse.json({
