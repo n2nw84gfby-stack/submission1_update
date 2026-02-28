@@ -2,6 +2,8 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/app/lib/supabase';
+import ReactMarkdown from 'react-markdown';
+import remarkGfm from 'remark-gfm';
 
 interface DocumentViewerProps {
   documentId?: string;
@@ -226,12 +228,9 @@ export default function DocumentViewer({ documentId, documentUrl, fileName, onCl
                     Copy
                   </button>
                 </div>
-                <textarea
-                  value={extractedText}
-                  onChange={(e) => setExtractedText(e.target.value)}
-                  className="w-full h-[500px] bg-black text-yellow-300 p-3 rounded border border-yellow-700 focus:outline-none focus:border-yellow-500 font-mono text-sm"
-                  placeholder="Extracted text will appear here..."
-                />
+                <div className="w-full h-[500px] bg-black text-yellow-300 p-4 rounded border border-yellow-700 overflow-y-auto">
+                  <pre className="whitespace-pre-wrap font-mono text-sm leading-relaxed">{extractedText}</pre>
+                </div>
               </>
             ) : (
               <p className="text-yellow-300/70">Click "Extract" button to extract text from the document.</p>
@@ -252,12 +251,24 @@ export default function DocumentViewer({ documentId, documentUrl, fileName, onCl
                     Copy
                   </button>
                 </div>
-                <textarea
-                  value={summary}
-                  onChange={(e) => setSummary(e.target.value)}
-                  className="w-full h-[500px] bg-black text-yellow-300 p-3 rounded border border-yellow-700 focus:outline-none focus:border-yellow-500 text-sm leading-relaxed"
-                  placeholder="AI-generated summary will appear here..."
-                />
+                <div className="w-full h-[500px] bg-black text-yellow-300 p-4 rounded border border-yellow-700 overflow-y-auto prose prose-invert prose-yellow max-w-none text-sm leading-relaxed">
+                  <ReactMarkdown 
+                    remarkPlugins={[remarkGfm]}
+                    components={{
+                      h1: ({node, ...props}) => <h1 className="text-yellow-400 text-xl font-bold mb-3 mt-4" {...props} />,
+                      h2: ({node, ...props}) => <h2 className="text-yellow-400 text-lg font-bold mb-2 mt-3" {...props} />,
+                      h3: ({node, ...props}) => <h3 className="text-yellow-400 text-base font-bold mb-2 mt-2" {...props} />,
+                      p: ({node, ...props}) => <p className="mb-3 text-yellow-300" {...props} />,
+                      ul: ({node, ...props}) => <ul className="list-disc pl-6 mb-3 text-yellow-300" {...props} />,
+                      ol: ({node, ...props}) => <ol className="list-decimal pl-6 mb-3 text-yellow-300" {...props} />,
+                      li: ({node, ...props}) => <li className="mb-1" {...props} />,
+                      strong: ({node, ...props}) => <strong className="font-bold text-yellow-200" {...props} />,
+                      code: ({node, ...props}) => <code className="bg-gray-700 px-1 py-0.5 rounded text-yellow-400" {...props} />,
+                    }}
+                  >
+                    {summary}
+                  </ReactMarkdown>
+                </div>
               </>
             ) : (
               <p className="text-yellow-300/70">Click "Regenerate Summary" button to generate an AI summary.</p>

@@ -62,12 +62,15 @@ export async function POST(request: Request) {
     // 解析豆包的响应格式 - 尝试多种可能的路径
     let summary = '';
     
-    if (result.output?.choices?.[0]?.message?.content) {
+    // 豆包 API 响应格式：output[0].summary[0].text
+    if (Array.isArray(result.output) && result.output[0]?.summary?.[0]?.text) {
+      summary = result.output[0].summary[0].text;
+    } else if (result.output?.choices?.[0]?.message?.content) {
       summary = result.output.choices[0].message.content;
     } else if (result.choices?.[0]?.message?.content) {
       summary = result.choices[0].message.content;
-    } else if (result.output) {
-      summary = typeof result.output === 'string' ? result.output : JSON.stringify(result.output);
+    } else if (typeof result.output === 'string') {
+      summary = result.output;
     } else if (result.result) {
       summary = result.result;
     } else if (result.content) {

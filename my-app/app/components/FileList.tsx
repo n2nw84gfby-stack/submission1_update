@@ -107,33 +107,41 @@ export default function FileList() {
       setLoading(false);
     }
   };
-
+  // 删除文件：调用服务端 API，成功后直接更新本地状态
   const handleDelete = async (filePath: string, docId?: string) => {
-    if (confirm('Are you sure you want to delete this file?')) {
-      setError('');
-      try {
-        // 第一步：删除存储桶文件（原有逻辑）
-        const { error: storageError } = await supabase.storage.from('Task 2').remove([filePath]);
-        if (storageError) throw new Error(storageError.message);
+    if (!confirm('Are you sure you want to delete this file?')) return;
 
-        // 第二步：如果有文档ID，删除数据库记录（新增逻辑）
-        if (docId) {
-          const { error: dbError } = await supabase
-            .from('documents')
-            .delete()
-            .eq('id', docId);
-          
-          if (dbError) console.warn('Database delete warning:', dbError.message);
-        }
+    setError('');
 
-        alert('File deleted successfully!');
-        await fetchData(); // 刷新数据
-      } catch (err) {
-        const errorMsg = `Delete failed: ${(err as Error).message}`;
-        console.error(errorMsg, err);
-        setError(errorMsg);
-        alert(errorMsg);
+    try {
+      const res = await fetch('/api/delete', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({ documentId: docId, storagePath: filePath }),
+      });
+
+      const result = await res.json();
+
+      if (!res.ok) {
+        throw new Error(result.error || 'Delete failed');
       }
+
+      // 服务端删除成功 → 直接更新本地状态（不调用 fetchData，避免脏数据回来）
+      if (docId) {
+        setDocuments(prev => prev.filter(d => d.id !== docId));
+        setSummaries(prev => prev.filter(s => s.document_id !== docId));
+      } else {
+        setFiles(prev => prev.filter(f => f.path !== filePath));
+      }
+
+      // 关闭正在查看的文档
+      if (selectedDocument?.id === docId) {
+        setSelectedDocument(null);
+      }
+    } catch (err) {
+      const msg = (err as Error).message;
+      console.error('Delete error:', msg);
+      setError(msg);
     }
   };
 

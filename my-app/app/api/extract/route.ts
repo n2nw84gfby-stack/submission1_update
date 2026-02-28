@@ -54,11 +54,11 @@ export async function POST(request: Request) {
         throw new Error(`Unsupported file type: ${doc.file_type}`);
       }
 
-      // 清洗文本
+      // 清洗文本，保留换行符和段落
       const cleanText = sanitizeHtml(text, {
         allowedTags: [],
         allowedAttributes: {},
-      }).trim();
+      }).trim().replace(/\n{3,}/g, '\n\n'); // 压缩多余的空行为最多两个换行
 
       if (!cleanText) throw new Error('No text extracted from document');
 
