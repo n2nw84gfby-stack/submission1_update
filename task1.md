@@ -168,6 +168,8 @@ vercel login
 ```
 
 > [SCREENSHOT PLACEHOLDER — After logging into Vercel (or running `vercel login`), capture the login prompt and save a screenshot here.]
+![alt text](image-2.png)
+![alt text](image-3.png)
 
 Now deploy the app from the `my-app/` folder
 
@@ -175,7 +177,7 @@ Now deploy the app from the `my-app/` folder
 cd my-app
 vercel
 ```
-
+![alt text](image-4.png)
 Accept the default settings.
 
 The terminal will show a deployment URL once complete.
@@ -183,6 +185,8 @@ The terminal will show a deployment URL once complete.
 You can "Ctrl+Click" the URL to open the deployed app in a new browser tab.
  
 In the terminal running your NextJS app, stop the local server with `Ctrl+C` to stop the app.
+![alt text](image-5.png)
+![alt text](image-6.png)
 
 ## Section 4: Add API Routes
 
@@ -233,7 +237,7 @@ Now open a terminal and test:
 ```bash
 curl -s http://localhost:3000/api/health | jq
 ```
-
+![alt text](image-7.png)
 You should see:
 
 `{"ok": true, "message": "Next.js backend is running"}`.
@@ -318,6 +322,7 @@ Open `http://localhost:3000` and click the **Check backend** button. It should r
 Example output:
 
 > [SCREENSHOT PLACEHOLDER — After clicking the backend check button, capture the health-check output and save a screenshot here.]
+![alt text](image-8.png)
 
 
 **Commit checkpoint:**
