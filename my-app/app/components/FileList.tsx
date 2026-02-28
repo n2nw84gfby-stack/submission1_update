@@ -2,6 +2,7 @@
 'use client';
 import { useState, useEffect } from 'react';
 import { supabase } from '@/app/lib/supabase';
+import DocumentViewer from './DocumentViewer';
 
 interface StoredFile {
   name: string;
@@ -30,6 +31,13 @@ interface Summary {
   updated_at: string;
 }
 
+// 新增：选中文档接口
+interface SelectedDocument {
+  id?: string;
+  url: string;
+  name: string;
+}
+
 export default function FileList() {
   const [files, setFiles] = useState<StoredFile[]>([]);
   // 新增：数据库文档列表状态
@@ -45,6 +53,9 @@ export default function FileList() {
   const [modalOpen, setModalOpen] = useState(false);
   const [selectedSummary, setSelectedSummary] = useState('');
   const [selectedFileName, setSelectedFileName] = useState('');
+  
+  // 新增：文档查看器状态
+  const [selectedDocument, setSelectedDocument] = useState<SelectedDocument | null>(null);
 
   // 重构：加载数据（优先从数据库读取，兼容原有存储桶逻辑）
   const fetchData = async () => {
@@ -231,14 +242,12 @@ export default function FileList() {
                     </td>
                     <td className="py-3 px-2">
                       <div className="flex flex-col sm:flex-row gap-2">
-                        <a
-                          href={doc.public_url}
-                          target="_blank"
-                          rel="noopener noreferrer"
+                        <button
+                          onClick={() => setSelectedDocument({ id: doc.id, url: doc.public_url, name: doc.file_name })}
                           className="text-yellow-400 hover:text-yellow-300 underline text-sm"
                         >
                           View
-                        </a>
+                        </button>
                         <button
                           onClick={() => handleGenerateSummary(doc.id, doc.file_name)}
                           disabled={generatingSummaryId === doc.id || !!summary}
@@ -280,14 +289,15 @@ export default function FileList() {
                   <td className="py-3 px-2 text-yellow-300 hidden sm:table-cell">{formatFileSize(file.size)}</td>
                   <td className="py-3 px-2">
                     <div className="flex flex-col sm:flex-row gap-2">
-                      <a
-                        href={`${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/Task 2/${file.path}`}
-                        target="_blank"
-                        rel="noopener noreferrer"
+                      <button
+                        onClick={() => setSelectedDocument({ 
+                          url: `${process.env.NEXT_PUBLIC_SUPABASE_URL}/storage/v1/object/public/Task 2/${file.path}`,
+                          name: file.name 
+                        })}
                         className="text-yellow-400 hover:text-yellow-300 underline text-sm"
                       >
                         View
-                      </a>
+                      </button>
                       <button
                         onClick={() => handleDelete(file.path)}
                         className="text-red-400 hover:text-red-300 text-sm font-medium"
@@ -321,6 +331,16 @@ export default function FileList() {
             </div>
           </div>
         </div>
+      )}
+
+      {/* 新增：文档查看器侧边栏 */}
+      {selectedDocument && (
+        <DocumentViewer
+          documentId={selectedDocument.id}
+          documentUrl={selectedDocument.url}
+          fileName={selectedDocument.name}
+          onClose={() => setSelectedDocument(null)}
+        />
       )}
     </div>
   );
