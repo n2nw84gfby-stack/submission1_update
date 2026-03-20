@@ -30,7 +30,9 @@ export async function POST(request: Request) {
         try {
           // 使用 pdf-parse v1.x（直接导入函数）
           // eslint-disable-next-line @typescript-eslint/no-require-imports
-          const pdfParse = require('pdf-parse');
+          const pdfParse = require('pdf-parse') as unknown as {
+            (buffer: Buffer): Promise<{ text: string; [key: string]: unknown }>;
+          };
           
           const arrayBuffer = await fileData.arrayBuffer();
           const buffer = Buffer.from(arrayBuffer);
