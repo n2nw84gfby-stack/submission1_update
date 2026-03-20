@@ -3,7 +3,7 @@
 import { useState } from 'react';
 
 interface FileUploaderProps {
-  onUploadSuccess: (data: any) => void;
+  onUploadSuccess: (data: { fileName: string; [key: string]: unknown }) => void;
 }
 
 export default function FileUploader({ onUploadSuccess }: FileUploaderProps) {

@@ -84,7 +84,7 @@ export default function FileList() {
         });
 
         if (error) throw new Error(error.message);
-        const transformedFiles: StoredFile[] = data.map((file: any) => ({
+        const transformedFiles: StoredFile[] = data.map((file: { name: string; metadata?: { size?: number }; created_at: string }) => ({
           name: file.name,
           path: file.name,
           size: file.metadata?.size || 0,
@@ -146,7 +146,7 @@ export default function FileList() {
   };
 
   // 新增：生成摘要功能
-  const handleGenerateSummary = async (docId: string, fileName: string) => {
+  const handleGenerateSummary = async (docId: string) => {
     setGeneratingSummaryId(docId);
     setError('');
     try {
@@ -257,7 +257,7 @@ export default function FileList() {
                           View
                         </button>
                         <button
-                          onClick={() => handleGenerateSummary(doc.id, doc.file_name)}
+                          onClick={() => handleGenerateSummary(doc.id)}
                           disabled={generatingSummaryId === doc.id || !!summary}
                           className="text-purple-400 hover:text-purple-300 text-sm font-medium disabled:text-gray-500"
                         >

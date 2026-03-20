@@ -34,7 +34,7 @@ export default function DocumentViewer({ documentId, documentUrl, fileName, onCl
         if (!error && data) {
           setSummary(data.summary_text);
         }
-      } catch (err) {
+      } catch {
         console.log('No existing summary found');
       }
     };
@@ -233,7 +233,7 @@ export default function DocumentViewer({ documentId, documentUrl, fileName, onCl
                 </div>
               </>
             ) : (
-              <p className="text-yellow-300/70">Click "Extract" button to extract text from the document.</p>
+              <p className="text-yellow-300/70">Click &quot;Extract&quot; button to extract text from the document.</p>
             )}
           </div>
         )}
@@ -255,15 +255,15 @@ export default function DocumentViewer({ documentId, documentUrl, fileName, onCl
                   <ReactMarkdown 
                     remarkPlugins={[remarkGfm]}
                     components={{
-                      h1: ({node, ...props}) => <h1 className="text-yellow-400 text-xl font-bold mb-3 mt-4" {...props} />,
-                      h2: ({node, ...props}) => <h2 className="text-yellow-400 text-lg font-bold mb-2 mt-3" {...props} />,
-                      h3: ({node, ...props}) => <h3 className="text-yellow-400 text-base font-bold mb-2 mt-2" {...props} />,
-                      p: ({node, ...props}) => <p className="mb-3 text-yellow-300" {...props} />,
-                      ul: ({node, ...props}) => <ul className="list-disc pl-6 mb-3 text-yellow-300" {...props} />,
-                      ol: ({node, ...props}) => <ol className="list-decimal pl-6 mb-3 text-yellow-300" {...props} />,
-                      li: ({node, ...props}) => <li className="mb-1" {...props} />,
-                      strong: ({node, ...props}) => <strong className="font-bold text-yellow-200" {...props} />,
-                      code: ({node, ...props}) => <code className="bg-gray-700 px-1 py-0.5 rounded text-yellow-400" {...props} />,
+                      h1: ({...props}) => <h1 className="text-yellow-400 text-xl font-bold mb-3 mt-4" {...props} />,
+                      h2: ({...props}) => <h2 className="text-yellow-400 text-lg font-bold mb-2 mt-3" {...props} />,
+                      h3: ({...props}) => <h3 className="text-yellow-400 text-base font-bold mb-2 mt-2" {...props} />,
+                      p: ({...props}) => <p className="mb-3 text-yellow-300" {...props} />,
+                      ul: ({...props}) => <ul className="list-disc pl-6 mb-3 text-yellow-300" {...props} />,
+                      ol: ({...props}) => <ol className="list-decimal pl-6 mb-3 text-yellow-300" {...props} />,
+                      li: ({...props}) => <li className="mb-1" {...props} />,
+                      strong: ({...props}) => <strong className="font-bold text-yellow-200" {...props} />,
+                      code: ({...props}) => <code className="bg-gray-700 px-1 py-0.5 rounded text-yellow-400" {...props} />,
                     }}
                   >
                     {summary}
@@ -271,7 +271,7 @@ export default function DocumentViewer({ documentId, documentUrl, fileName, onCl
                 </div>
               </>
             ) : (
-              <p className="text-yellow-300/70">Click "Regenerate Summary" button to generate an AI summary.</p>
+              <p className="text-yellow-300/70">Click &quot;Regenerate Summary&quot; button to generate an AI summary.</p>
             )}
           </div>
         )}

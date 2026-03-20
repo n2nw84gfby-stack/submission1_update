@@ -1,9 +1,7 @@
 // my-app/app/api/extract/route.ts
 import { NextResponse } from 'next/server';
 import { supabase } from '@/app/lib/supabase';
-
-// 动态导入以避免 TypeScript 错误
-const sanitizeHtml = require('sanitize-html');
+import sanitizeHtml from 'sanitize-html';
 
 export async function POST(request: Request) {
   try {
@@ -31,6 +29,7 @@ export async function POST(request: Request) {
       if (doc.file_type === 'application/pdf') {
         try {
           // 使用 pdf-parse v1.x（直接导入函数）
+          // eslint-disable-next-line @typescript-eslint/no-require-imports
           const pdfParse = require('pdf-parse');
           
           const arrayBuffer = await fileData.arrayBuffer();
@@ -39,11 +38,12 @@ export async function POST(request: Request) {
           // 调用解析函数
           const pdfData = await pdfParse(buffer);
           text = pdfData.text || '';
-        } catch (pdfError: any) {
+        } catch (pdfError: unknown) {
           // 如果 pdf-parse 失败，尝试备用方案
-          if (pdfError.message?.includes('DOMMatrix') || pdfError.message?.includes('Canvas') || pdfError.message?.includes('not a function')) {
+          const error = pdfError as Record<string, unknown>;
+          if ((error.message as string)?.includes('DOMMatrix') || (error.message as string)?.includes('Canvas') || (error.message as string)?.includes('not a function')) {
             // 返回错误提示，引导用户使用客户端提取
-            text = `[PDF 文本提取失败]\n\n文件: ${doc.file_name}\n错误: 服务器端 PDF 解析不支持此文档格式。\n\n建议：\n1. 在文档查看器中使用"提取文本"功能（客户端处理）\n2. 或将 PDF 转换为纯文本后重新上传\n\n技术细节: ${pdfError.message}`;
+              text = `[PDF 文本提取失败]\n\n文件: ${doc.file_name}\n错误: 服务器端 PDF 解析不支持此文档格式。\n\n建议：\n1. 在文档查看器中使用"提取文本"功能（客户端处理）\n2. 或将 PDF 转换为纯文本后重新上传\n\n技术细节: ${error.message}`;
           } else {
             throw pdfError;
           }

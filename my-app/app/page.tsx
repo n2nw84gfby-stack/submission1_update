@@ -16,7 +16,7 @@ export default function Home() {
   }
 
   // 文件上传成功后的回调，只刷新文件列表，不刷新整个页面
-  const handleUploadSuccess = (data: any) => {
+  const handleUploadSuccess = (data: { fileName: string; [key: string]: unknown }) => {
     setStatus(`Uploaded successfully: ${data.fileName}`);
     // 触发 FileList 刷新，无需重新加载整个页面
     setRefreshKey(prev => prev + 1);
